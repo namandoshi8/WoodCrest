@@ -1,27 +1,22 @@
-import supabase from "./supabase";
+// Settings now use the MongoDB API. Legacy Supabase version:
+// src/services/supabase-legacy/apiSettings.js
+import { apiFetch } from "./apiClient";
 
 export async function getSettings() {
-  const { data, error } = await supabase.from("settings").select("*").single();
-
-  if (error) {
-    console.error(error);
+  try {
+    return await apiFetch("/settings");
+  } catch (err) {
+    console.error(err);
     throw new Error("Settings could not be loaded");
   }
-  return data;
 }
 
 // We expect a newSetting object that looks like {setting: newValue}
 export async function updateSetting(newSetting) {
-  const { data, error } = await supabase
-    .from("settings")
-    .update(newSetting)
-    // There is only ONE row of settings, and it has the ID=1, and so this is the updated one
-    .eq("id", 1)
-    .single();
-
-  if (error) {
-    console.error(error);
+  try {
+    return await apiFetch("/settings", { method: "PATCH", body: newSetting });
+  } catch (err) {
+    console.error(err);
     throw new Error("Settings could not be updated");
   }
-  return data;
 }

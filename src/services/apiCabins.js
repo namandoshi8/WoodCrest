@@ -1,69 +1,45 @@
-import supabase, { supabaseUrl } from "./supabase";
+// Cabins now use the MongoDB API (images stored in GridFS). Legacy Supabase
+// version: src/services/supabase-legacy/apiCabins.js
+import { apiFetch, toFormData } from "./apiClient";
 
 export async function getCabins() {
-  const { data, error } = await supabase.from("cabins").select("*");
-
-  if (error) {
-    console.error(error);
+  try {
+    return await apiFetch("/cabins");
+  } catch (err) {
+    console.error(err);
     throw new Error("Cabins could not be loaded");
   }
-
-  return data;
 }
 
 export async function createEditCabin(newCabin, id) {
-  const hasImagePath = newCabin.image?.startsWith?.(supabaseUrl);
+  // `image` is either a File (new upload) or the URL string of an existing image
+  const body = toFormData({
+    name: newCabin.name,
+    maxCapacity: newCabin.maxCapacity,
+    regularPrice: newCabin.regularPrice,
+    discount: newCabin.discount,
+    description: newCabin.description,
+    image: newCabin.image,
+  });
 
-  const imageName = `${Math.random()}-${newCabin.image.name}`.replaceAll(
-    "/",
-    ""
-  );
-  const imagePath = hasImagePath
-    ? newCabin.image
-    : `${supabaseUrl}/storage/v1/object/public/cabin-images/${imageName}`;
-
-  // 1. Create/edit cabin
-  let query = supabase.from("cabins");
-
-  // A) CREATE
-  if (!id) query = query.insert([{ ...newCabin, image: imagePath }]);
-
-  // B) EDIT
-  if (id) query = query.update({ ...newCabin, image: imagePath }).eq("id", id);
-
-  const { data, error } = await query.select().single();
-
-  if (error) {
-    console.error(error);
-    throw new Error("Cabin could not be created");
-  }
-
-  // 2. Upload image
-  if (hasImagePath) return data;
-
-  const { error: storageError } = await supabase.storage
-    .from("cabin-images")
-    .upload(imageName, newCabin.image);
-
-  // 3. Delete the cabin IF there was an error uplaoding image
-  if (storageError) {
-    await supabase.from("cabins").delete().eq("id", data.id);
-    console.error(storageError);
+  try {
+    return await apiFetch(id ? `/cabins/${id}` : "/cabins", {
+      method: id ? "PATCH" : "POST",
+      body,
+    });
+  } catch (err) {
+    console.error(err);
     throw new Error(
-      "Cabin image could not be uploaded and the cabin was not created"
+      id ? "Cabin could not be edited" : "Cabin could not be created"
     );
   }
-
-  return data;
 }
 
 export async function deleteCabin(id) {
-  const { data, error } = await supabase.from("cabins").delete().eq("id", id);
-
-  if (error) {
-    console.error(error);
-    throw new Error("Cabin could not be deleted");
+  try {
+    return await apiFetch(`/cabins/${id}`, { method: "DELETE" });
+  } catch (err) {
+    console.error(err);
+    throw new Error(err.status === 409 ? err.message : "Cabin could not be deleted");
   }
-
-  return data;
 }

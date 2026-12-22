@@ -1,6 +1,7 @@
-import { supabaseUrl } from "../services/supabase";
-
-const imageUrl = `${supabaseUrl}/storage/v1/object/public/cabin-images/`;
+// `image` is the file name of the sample picture in src/data/cabins/.
+// The seeder (server/seed/seedData.js) uploads it to MongoDB GridFS and stores
+// the resulting URL. The legacy Supabase uploader prefixes it with the bucket URL.
+const imageUrl = "";
 
 export const cabins = [
   {
