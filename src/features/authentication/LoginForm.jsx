@@ -17,7 +17,7 @@ function LoginForm() {
     login(
       { email, password },
       {
-        onSettled: () => {
+        onSuccess: () => {
           setEmail("");
           setPassword("");
         },
@@ -36,8 +36,7 @@ function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={isLoading}
-          // required
-          defaultValue="test@namandoshi.in"
+          required
         />
       </FormRowVertical>
 
