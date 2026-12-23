@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components";
+import { glassCard } from "./glass";
 
 const Form = styled.form.attrs((props) => ({
   type: props.type || "regular",
@@ -12,6 +13,7 @@ const Form = styled.form.attrs((props) => ({
       background-color: var(--color-grey-0);
       border: 1px solid var(--color-grey-100);
       border-radius: var(--border-radius-md);
+      ${glassCard}
     `}
 
   ${(props) =>

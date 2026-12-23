@@ -5,6 +5,7 @@ import Tag from "../../ui/Tag";
 import { Flag } from "../../ui/Flag";
 import Button from "../../ui/Button";
 import CheckoutButton from "./CheckoutButton";
+import { useBasePath } from "../../v2/useBasePath";
 
 const StyledTodayItem = styled.li`
   display: grid;
@@ -27,6 +28,7 @@ const Guest = styled.div`
 
 function TodayItem({ activity }) {
   const { id, status, guests, numNights } = activity;
+  const base = useBasePath();
 
   return (
     <StyledTodayItem>
@@ -42,7 +44,7 @@ function TodayItem({ activity }) {
           size="small"
           variation="primary"
           as={Link}
-          to={`/checkin/${id}`}
+          to={`${base}/checkin/${id}`}
         >
           Check in
         </Button>

@@ -1,9 +1,11 @@
 import styled from "styled-components";
+import { glassCard } from "../../ui/glass";
 
 const DashboardBox = styled.div`
   /* Box */
   background-color: var(--color-grey-0);
   border: 1px solid var(--color-grey-100);
+  ${glassCard}
   border-radius: var(--border-radius-md);
 
   padding: 3.2rem;

@@ -24,9 +24,11 @@ const variations = {
   primary: css`
     color: var(--color-brand-50);
     background-color: var(--color-brand-600);
+    background-image: var(--gradient-brand, none);
 
     &:hover {
       background-color: var(--color-brand-700);
+      filter: var(--button-hover-filter, none);
     }
   `,
   secondary: css`

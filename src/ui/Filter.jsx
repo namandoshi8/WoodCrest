@@ -1,10 +1,12 @@
 import { useSearchParams } from "react-router-dom";
 import styled, { css } from "styled-components";
+import { glassBlur } from "./glass";
 
 const StyledFilter = styled.div`
   border: 1px solid var(--color-grey-100);
   background-color: var(--color-grey-0);
   box-shadow: var(--shadow-sm);
+  ${glassBlur}
   border-radius: var(--border-radius-sm);
   padding: 0.4rem;
   display: flex;
@@ -12,7 +14,7 @@ const StyledFilter = styled.div`
 `;
 
 const FilterButton = styled.button`
-  background-color: var(--color-grey-0);
+  background-color: transparent;
   border: none;
 
   ${(props) =>

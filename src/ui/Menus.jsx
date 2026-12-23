@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from "react";
 import { createPortal } from "react-dom";
 import { HiEllipsisVertical } from "react-icons/hi2";
 import styled from "styled-components";
+import { glassBlur } from "./glass";
 import { useOutsideClick } from "../hooks/useOutsideClick";
 
 const Menu = styled.div`
@@ -34,6 +35,9 @@ const StyledList = styled.ul`
 
   background-color: var(--color-grey-0);
   box-shadow: var(--shadow-md);
+  ${glassBlur}
+  overflow: hidden;
+  border: 1px solid var(--glass-border, transparent);
   border-radius: var(--border-radius-md);
 
   right: ${(props) => props.position.x}px;

@@ -1,9 +1,10 @@
 import styled from "styled-components";
 import Logout from "../features/authentication/Logout";
 import ButtonIcon from "./ButtonIcon";
-import { HiOutlineUser } from "react-icons/hi2";
-import { useNavigate } from "react-router-dom";
+import { HiOutlineSparkles, HiOutlineUser } from "react-icons/hi2";
+import { useLocation, useNavigate } from "react-router-dom";
 import DarkModeToggle from "./DarkModeToggle";
+import { useBasePath } from "../v2/useBasePath";
 
 const StyledHeaderMenu = styled.ul`
   display: flex;
@@ -12,11 +13,23 @@ const StyledHeaderMenu = styled.ul`
 
 function HeaderMenu() {
   const navigate = useNavigate();
+  const base = useBasePath();
+  const { pathname } = useLocation();
 
   return (
     <StyledHeaderMenu>
+      {base && (
+        <li>
+          <ButtonIcon
+            title="Switch to the new UI"
+            onClick={() => navigate(pathname.slice(base.length) || "/")}
+          >
+            <HiOutlineSparkles />
+          </ButtonIcon>
+        </li>
+      )}
       <li>
-        <ButtonIcon onClick={() => navigate("/account")}>
+        <ButtonIcon onClick={() => navigate(`${base}/account`)}>
           <HiOutlineUser />
         </ButtonIcon>
       </li>

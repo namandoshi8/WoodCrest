@@ -2,10 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateBooking } from "../../services/apiBookings";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { useBasePath } from "../../v2/useBasePath";
 
 export function useCheckin() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const base = useBasePath();
 
   const { mutate: checkin, isPending: isCheckingIn } = useMutation({
     mutationFn: ({ bookingId, breakfast }) =>
@@ -18,7 +20,7 @@ export function useCheckin() {
     onSuccess: (data) => {
       toast.success(`Booking #${data.id} successfully checked in`);
       queryClient.invalidateQueries({ type: "active" });
-      navigate("/");
+      navigate(base || "/");
     },
 
     onError: () => toast.error("There was an error while checking in"),

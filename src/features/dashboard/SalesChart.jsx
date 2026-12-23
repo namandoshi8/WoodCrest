@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { useDarkMode } from "../../context/DarkModeContext";
+import { useBasePath } from "../../v2/useBasePath";
 import { eachDayOfInterval, format, isSameDay, subDays } from "date-fns";
 
 const StyledSalesChart = styled(DashboardBox)`
@@ -25,6 +26,7 @@ const StyledSalesChart = styled(DashboardBox)`
 
 function SalesChart({ bookings, numDays }) {
   const { isDarkMode } = useDarkMode();
+  const isV2 = useBasePath() === "";
 
   const allDates = eachDayOfInterval({
     start: subDays(new Date(), numDays - 1),
@@ -43,7 +45,21 @@ function SalesChart({ bookings, numDays }) {
     };
   });
 
-  const colors = isDarkMode
+  const v2Colors = isDarkMode
+    ? {
+        totalSales: { stroke: "#8b7bff", fill: "#7c5cff" },
+        extrasSales: { stroke: "#22d3ee", fill: "#22d3ee" },
+        text: "#8b98bb",
+        background: "#0f1729",
+      }
+    : {
+        totalSales: { stroke: "#7c5cff", fill: "#e6e1ff" },
+        extrasSales: { stroke: "#0891b2", fill: "#cffafe" },
+        text: "#66738f",
+        background: "#fff",
+      };
+
+  const classicColors = isDarkMode
     ? {
         totalSales: { stroke: "#4f46e5", fill: "#4f46e5" },
         extrasSales: { stroke: "#22c55e", fill: "#22c55e" },
@@ -56,6 +72,8 @@ function SalesChart({ bookings, numDays }) {
         text: "#374151",
         background: "#fff",
       };
+
+  const colors = isV2 ? v2Colors : classicColors;
 
   return (
     <StyledSalesChart>

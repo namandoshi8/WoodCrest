@@ -7,6 +7,9 @@ import {
   HiOutlineHomeModern,
   HiOutlineUsers,
 } from "react-icons/hi2";
+import { CLASSIC_BASE } from "../v2/useBasePath";
+
+/** @deprecated Classic (v1) navigation. The new UI uses src/v2/AppLayoutV2. */
 
 const NavList = styled.ul`
   display: flex;
@@ -58,31 +61,31 @@ function MainNav() {
     <nav>
       <NavList>
         <li>
-          <StyledNavLink to="/dashboard">
+          <StyledNavLink to={`${CLASSIC_BASE}/dashboard`}>
             <HiOutlineHome />
             <span>Home</span>
           </StyledNavLink>
         </li>
         <li>
-          <StyledNavLink to="/bookings">
+          <StyledNavLink to={`${CLASSIC_BASE}/bookings`}>
             <HiOutlineCalendarDays />
             <span>Bookings</span>
           </StyledNavLink>
         </li>
         <li>
-          <StyledNavLink to="/cabins">
+          <StyledNavLink to={`${CLASSIC_BASE}/cabins`}>
             <HiOutlineHomeModern />
             <span>Cabins</span>
           </StyledNavLink>
         </li>
         <li>
-          <StyledNavLink to="/users">
+          <StyledNavLink to={`${CLASSIC_BASE}/users`}>
             <HiOutlineUsers />
             <span>Users</span>
           </StyledNavLink>
         </li>
         <li>
-          <StyledNavLink to="/settings">
+          <StyledNavLink to={`${CLASSIC_BASE}/settings`}>
             <HiOutlineCog6Tooth />
             <span>Settings</span>
           </StyledNavLink>

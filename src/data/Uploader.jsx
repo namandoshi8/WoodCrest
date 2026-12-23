@@ -4,7 +4,19 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { apiFetch } from "../services/apiClient";
+import styled from "styled-components";
 import Button from "../ui/Button";
+
+const StyledUploader = styled.div`
+  margin-top: auto;
+  background-color: var(--uploader-bg, #e0e7ff);
+  padding: 8px;
+  border-radius: 5px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
 
 function Uploader() {
   const [isLoading, setIsLoading] = useState(false);
@@ -27,18 +39,7 @@ function Uploader() {
   }
 
   return (
-    <div
-      style={{
-        marginTop: "auto",
-        backgroundColor: "#e0e7ff",
-        padding: "8px",
-        borderRadius: "5px",
-        textAlign: "center",
-        display: "flex",
-        flexDirection: "column",
-        gap: "8px",
-      }}
-    >
+    <StyledUploader>
       <h3>SAMPLE DATA</h3>
 
       <Button onClick={() => seed("all")} disabled={isLoading}>
@@ -48,7 +49,7 @@ function Uploader() {
       <Button onClick={() => seed("bookings")} disabled={isLoading}>
         Upload bookings ONLY
       </Button>
-    </div>
+    </StyledUploader>
   );
 }
 

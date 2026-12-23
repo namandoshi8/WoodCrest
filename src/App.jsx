@@ -19,11 +19,34 @@ import ProtectedRoute from "./ui/ProtectedRoute";
 import { DarkModeProvider } from "./context/DarkModeContext";
 import { StyleSheetManager } from "styled-components";
 import isPropValid from "@emotion/is-prop-valid";
+import V2Styles from "./v2/V2Styles";
+import V2Root from "./v2/V2Root";
+import AppLayoutV2 from "./v2/AppLayoutV2";
+import LoginV2 from "./v2/LoginV2";
+import LegacyV2Redirect from "./v2/LegacyV2Redirect";
 
 // styled-components v6 forwards every prop to the DOM. Only forward valid
 // HTML attributes, so styling props (active, isPaid, variation, …) stay out.
 function shouldForwardProp(propName, target) {
   return typeof target === "string" ? isPropValid(propName) : true;
+}
+
+// The signed-in pages, shared by the default UI (/) and the classic UI (/v1). Paths are
+// relative so they nest under either parent route.
+function appPages() {
+  return (
+    <>
+      <Route index element={<Navigate replace to="dashboard" />} />
+      <Route path="dashboard" element={<Dashboard />} />
+      <Route path="bookings" element={<Bookings />} />
+      <Route path="bookings/:bookingId" element={<Booking />} />
+      <Route path="checkin/:bookingId" element={<Checkin />} />
+      <Route path="cabins" element={<Cabins />} />
+      <Route path="users" element={<Users />} />
+      <Route path="settings" element={<Settings />} />
+      <Route path="account" element={<Account />} />
+    </>
+  );
 }
 
 const queryClient = new QueryClient({
@@ -43,28 +66,41 @@ function App() {
           <ReactQueryDevtools initialIsOpen={false} />
 
           <GlobalStyles />
+          <V2Styles />
           <BrowserRouter>
             <Routes>
-              <Route
-                element={
-                  <ProtectedRoute>
-                    <AppLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<Navigate replace to="dashboard" />} />
-                <Route path="dashboard" element={<Dashboard />} />
-                <Route path="bookings" element={<Bookings />} />
-                <Route path="bookings/:bookingId" element={<Booking />} />
-                <Route path="checkin/:bookingId" element={<Checkin />} />
-                <Route path="cabins" element={<Cabins />} />
-                <Route path="users" element={<Users />} />
-                <Route path="settings" element={<Settings />} />
-                <Route path="account" element={<Account />} />
+              {/* Default UI (v2) */}
+              <Route element={<V2Root />}>
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <AppLayoutV2 />
+                    </ProtectedRoute>
+                  }
+                >
+                  {appPages()}
+                </Route>
+                <Route path="login" element={<LoginV2 />} />
+                <Route path="*" element={<PageNotFound />} />
               </Route>
 
-              <Route path="login" element={<Login />} />
-              <Route path="*" element={<PageNotFound />} />
+              {/* Classic UI (v1): deprecated, kept under /v1 until removed */}
+              <Route path="v1">
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout />
+                    </ProtectedRoute>
+                  }
+                >
+                  {appPages()}
+                </Route>
+                <Route path="login" element={<Login />} />
+                <Route path="*" element={<PageNotFound />} />
+              </Route>
+
+              {/* Old links from when the new UI lived under /v2 */}
+              <Route path="v2/*" element={<LegacyV2Redirect />} />
             </Routes>
           </BrowserRouter>
 
@@ -84,6 +120,7 @@ function App() {
                 maxWidth: "500px",
                 padding: "16px 24px",
                 backgroundColor: "var(--color-grey-0)",
+                backdropFilter: "var(--glass-blur, none)",
                 color: "var(--color-grey-700)",
               },
             }}
