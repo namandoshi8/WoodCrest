@@ -4,6 +4,7 @@ import { protect, signToken } from "../middleware/auth.js";
 import { uploadImage } from "../middleware/upload.js";
 import { HttpError } from "../utils/http.js";
 import { deleteFileByUrl, saveFile } from "../utils/files.js";
+import { isPasswordLocked } from "../config/env.js";
 
 const router = Router();
 
@@ -55,6 +56,13 @@ router.get("/me", (req, res) => {
 router.patch("/me", uploadImage.single("avatar"), async (req, res) => {
   const user = req.user;
   const { fullName, password } = req.body ?? {};
+
+  // Refuse before changing anything, so a locked request has no side effects
+  if (password && isPasswordLocked(user.email))
+    throw new HttpError(
+      403,
+      "Password changes are disabled for the demo account",
+    );
 
   if (password) {
     validatePassword(password);

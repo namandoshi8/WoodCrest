@@ -73,7 +73,7 @@ npm run seed             # creates the demo user + sample cabins, guests and boo
 npm run dev              # starts the API (port 5050) and the Vite app (port 5173)
 ```
 
-Log in with the demo account `test@namandoshi.in` / `Test@123` (configurable with `SEED_USER_*` in `.env`).
+Log in with the demo account `test@namandoshi.in` / `Test@1234` (configurable with `SEED_USER_*` in `.env`). The demo account's password cannot be changed, so the shared login keeps working; choose locked accounts with `PASSWORD_LOCKED_EMAILS`.
 
 ### Scripts
 

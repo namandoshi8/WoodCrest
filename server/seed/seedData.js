@@ -137,7 +137,7 @@ export async function seedBookings() {
 // Creates the demo login used by the login form, if it doesn't exist yet
 export async function ensureTestUser({
   email = process.env.SEED_USER_EMAIL || "test@namandoshi.in",
-  password = process.env.SEED_USER_PASSWORD || "Test@123",
+  password = process.env.SEED_USER_PASSWORD || "Test@1234",
   fullName = process.env.SEED_USER_NAME || "Test User",
 } = {}) {
   const existing = await User.findOne({ email: email.toLowerCase() });

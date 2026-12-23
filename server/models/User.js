@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { toPublicUrl } from "../utils/files.js";
+import { isPasswordLocked } from "../config/env.js";
 
 const userSchema = new mongoose.Schema({
   created_at: { type: Date, default: Date.now },
@@ -34,6 +35,10 @@ userSchema.methods.toPublicUser = function () {
     user_metadata: {
       fullName: this.fullName,
       avatar: toPublicUrl(this.avatar),
+    },
+    // Server-controlled flags (Supabase-style app_metadata)
+    app_metadata: {
+      passwordLocked: isPasswordLocked(this.email),
     },
   };
 };

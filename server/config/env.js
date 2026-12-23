@@ -12,6 +12,22 @@ export const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
 export const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
 export const IS_PROD = process.env.NODE_ENV === "production";
 
+// Accounts whose password cannot be changed through the API (shared demo
+// logins). Comma-separated emails; defaults to the seeded demo user. Set it
+// to an empty value to lock no accounts.
+export const PASSWORD_LOCKED_EMAILS = (
+  process.env.PASSWORD_LOCKED_EMAILS ??
+  process.env.SEED_USER_EMAIL ??
+  "test@namandoshi.in"
+)
+  .split(",")
+  .map((email) => email.trim().toLowerCase())
+  .filter(Boolean);
+
+export function isPasswordLocked(email) {
+  return PASSWORD_LOCKED_EMAILS.includes(String(email).toLowerCase());
+}
+
 if (!JWT_SECRET) {
   if (IS_PROD) throw new Error("JWT_SECRET must be set in production");
   console.warn(

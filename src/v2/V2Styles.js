@@ -140,6 +140,13 @@ const V2Styles = createGlobalStyle`
   color: transparent;
 }
 
+/* Disabled form buttons look disabled (not filter tabs: the active tab is
+   disabled on purpose and must stay bright) */
+:root.v2 form button:disabled {
+  opacity: 0.5;
+  filter: none;
+}
+
 :root.v2 option {
   background: var(--option-bg);
 }
