@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components";
+import { media } from "../styles/media";
 import { glassCard } from "./glass";
 
 const Form = styled.form.attrs((props) => ({
@@ -8,6 +9,10 @@ const Form = styled.form.attrs((props) => ({
     props.type === "regular" &&
     css`
       padding: 2.4rem 4rem;
+
+      ${media.phone} {
+        padding: 2rem 1.6rem;
+      }
 
       /* Box */
       background-color: var(--color-grey-0);
@@ -20,6 +25,7 @@ const Form = styled.form.attrs((props) => ({
     props.type === "modal" &&
     css`
       width: 80rem;
+      max-width: 100%;
     `}
     
   overflow: hidden;

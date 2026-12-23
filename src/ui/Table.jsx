@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import styled from "styled-components";
+import { media } from "../styles/media";
 import { glassCard } from "./glass";
 
 const StyledTable = styled.div`
@@ -10,6 +11,16 @@ const StyledTable = styled.div`
   border-radius: 7px;
   ${glassCard}
   overflow: hidden;
+
+  /* Narrow screens: keep the columns readable and scroll sideways */
+  ${media.tablet} {
+    overflow-x: auto;
+
+    & > header,
+    & > section {
+      min-width: 76rem;
+    }
+  }
 `;
 
 const CommonRow = styled.div`

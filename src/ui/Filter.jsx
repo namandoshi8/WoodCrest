@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import styled, { css } from "styled-components";
+import { media } from "../styles/media";
 import { glassBlur } from "./glass";
 
 const StyledFilter = styled.div`
@@ -11,6 +12,10 @@ const StyledFilter = styled.div`
   padding: 0.4rem;
   display: flex;
   gap: 0.4rem;
+
+  ${media.phone} {
+    flex-wrap: wrap;
+  }
 `;
 
 const FilterButton = styled.button`

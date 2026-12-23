@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import DashboardBox from "./DashboardBox";
 import Heading from "../../ui/Heading";
 import {
@@ -16,6 +17,10 @@ import { eachDayOfInterval, format, isSameDay, subDays } from "date-fns";
 
 const StyledSalesChart = styled(DashboardBox)`
   grid-column: 1 / -1;
+
+  ${media.phone} {
+    padding: 2rem 1.2rem;
+  }
 
   /* Hack to change grid line colors */
   & .recharts-cartesian-grid-horizontal line,

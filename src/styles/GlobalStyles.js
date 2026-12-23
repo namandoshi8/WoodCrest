@@ -113,6 +113,13 @@ html {
   font-size: 62.5%;
 }
 
+/* Slightly smaller rem on phones so dense screens fit */
+@media (max-width: 600px) {
+  html {
+    font-size: 56.25%;
+  }
+}
+
 body {
   font-family: "Poppins", sans-serif;
   color: var(--color-grey-700);

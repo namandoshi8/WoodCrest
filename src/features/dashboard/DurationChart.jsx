@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import { glassCard } from "../../ui/glass";
 import Heading from "../../ui/Heading";
 import {
@@ -10,6 +11,7 @@ import {
   Tooltip,
 } from "recharts";
 import { useDarkMode } from "../../context/DarkModeContext";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 const ChartBox = styled.div`
   /* Box */
@@ -20,6 +22,10 @@ const ChartBox = styled.div`
 
   padding: 2.4rem 3.2rem;
   grid-column: 3 / span 2;
+
+  ${media.phone} {
+    padding: 2rem 1.6rem;
+  }
 
   & > *:first-child {
     margin-bottom: 1.6rem;
@@ -145,21 +151,23 @@ function prepareData(startData, stays) {
 
 function DurationChart({ confirmedStays }) {
   const { isDarkMode } = useDarkMode();
+  // Phones: legend under the donut instead of beside it
+  const isNarrow = useMediaQuery("(max-width: 600px)");
   const startData = isDarkMode ? startDataDark : startDataLight;
   const data = prepareData(startData, confirmedStays);
 
   return (
     <ChartBox>
       <Heading as="h2">Stay duration summary</Heading>
-      <ResponsiveContainer width="100%" height={240}>
+      <ResponsiveContainer width="100%" height={isNarrow ? 320 : 240}>
         <PieChart>
           <Pie
             data={data}
             nameKey="duration"
             dataKey="value"
-            innerRadius={85}
-            outerRadius={110}
-            cx="40%"
+            innerRadius={isNarrow ? 70 : 85}
+            outerRadius={isNarrow ? 92 : 110}
+            cx={isNarrow ? "50%" : "40%"}
             cy="50%"
             paddingAngle={3}
           >
@@ -173,10 +181,10 @@ function DurationChart({ confirmedStays }) {
           </Pie>
           <Tooltip />
           <Legend
-            verticalAlign="middle"
-            align="right"
-            width="30%"
-            layout="vertical"
+            verticalAlign={isNarrow ? "bottom" : "middle"}
+            align={isNarrow ? "center" : "right"}
+            width={isNarrow ? undefined : "30%"}
+            layout={isNarrow ? "horizontal" : "vertical"}
             iconSize={15}
             iconType="circle"
           />

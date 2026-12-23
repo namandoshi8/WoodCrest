@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components";
+import { media } from "../styles/media";
 
 const Row = styled.div.attrs((props) => ({
   type: props.type || "vertical",
@@ -10,6 +11,11 @@ const Row = styled.div.attrs((props) => ({
     css`
       justify-content: space-between;
       align-items: center;
+
+      ${media.tablet} {
+        flex-wrap: wrap;
+        gap: 1.6rem;
+      }
     `}
 
   ${(props) =>

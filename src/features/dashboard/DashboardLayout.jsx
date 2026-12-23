@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import { useRecentStays } from "./useRecentStays";
 import { useRecentBookings } from "./useRecentBookings";
 import Spinner from "../../ui/Spinner";
@@ -13,6 +14,21 @@ const StyledDashboardLayout = styled.div`
   grid-template-columns: 1fr 1fr 1fr 1fr;
   grid-template-rows: auto 34rem auto;
   gap: 2.4rem;
+
+  /* Children 5-7 are Today, Stay duration and Sales: full width when narrow */
+  ${media.tablet} {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 1.6rem;
+
+    & > :nth-child(n + 5) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  ${media.phone} {
+    grid-template-columns: 1fr;
+  }
 `;
 
 function DashboardLayout() {

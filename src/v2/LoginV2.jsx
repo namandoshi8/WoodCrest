@@ -4,6 +4,7 @@ import DarkModeToggle from "../ui/DarkModeToggle";
 
 const Layout = styled.main`
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   padding: 1.6rem;
@@ -11,6 +12,10 @@ const Layout = styled.main`
 
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
+  }
+
+  @media (max-width: 600px) {
+    padding: 1rem;
   }
 `;
 
@@ -28,8 +33,16 @@ const Hero = styled.section`
   /* Follows the light/dark theme like the other glass panels */
   color: var(--color-grey-800);
   background:
-    radial-gradient(520px 380px at 50% 32%, var(--hero-glow-1), transparent 65%),
-    radial-gradient(500px 400px at 90% 90%, var(--hero-glow-2), transparent 60%),
+    radial-gradient(
+      520px 380px at 50% 32%,
+      var(--hero-glow-1),
+      transparent 65%
+    ),
+    radial-gradient(
+      500px 400px at 90% 90%,
+      var(--hero-glow-2),
+      transparent 60%
+    ),
     var(--hero-bg);
   border: 1px solid var(--glass-border);
   backdrop-filter: var(--glass-blur);
@@ -68,8 +81,13 @@ const HeroLogo = styled.img`
   animation: float 6s ease-in-out infinite;
 
   @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -172,7 +190,7 @@ function LoginV2() {
       <Hero>
         <HeroLogo src="/woodcrest5.png" alt="WoodCrest" />
         <Headline>
-          <h1>Run every cabin from one calm screen.</h1>
+          <h1>Manage every cabin from one seamless, centralized dashboard.</h1>
           <p>Bookings, check-ins and occupancy for WoodCrest Hotels.</p>
         </Headline>
         <HeroFooter>© {new Date().getFullYear()} WoodCrest Hotels</HeroFooter>

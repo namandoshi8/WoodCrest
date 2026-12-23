@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../styles/media";
 
 const StyledFormRow = styled.div`
   display: grid;
@@ -18,6 +19,12 @@ const StyledFormRow = styled.div`
 
   &:not(:last-child) {
     border-bottom: 1px solid var(--color-grey-100);
+  }
+
+  /* Phones: label above the field */
+  ${media.phone} {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
   }
 
   &:has(button) {

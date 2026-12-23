@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import { glassCard } from "../../ui/glass";
 import BookingDataBox from "../../features/bookings/BookingDataBox";
 
@@ -25,6 +26,10 @@ const Box = styled.div`
   ${glassCard}
   border-radius: var(--border-radius-md);
   padding: 2.4rem 4rem;
+
+  ${media.phone} {
+    padding: 2rem 1.6rem;
+  }
 `;
 
 function CheckinBooking() {

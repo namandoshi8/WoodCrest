@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import { Link } from "react-router-dom";
 
 import Tag from "../../ui/Tag";
@@ -19,6 +20,16 @@ const StyledTodayItem = styled.li`
 
   &:first-child {
     border-top: 1px solid var(--color-grey-100);
+  }
+
+  /* Phones: drop the "N nights" column */
+  ${media.phone} {
+    grid-template-columns: 8.4rem 2rem 1fr auto;
+    gap: 0.8rem;
+
+    & > div:nth-of-type(2) {
+      display: none;
+    }
   }
 `;
 

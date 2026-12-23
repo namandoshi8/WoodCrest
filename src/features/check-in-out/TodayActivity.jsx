@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import { glassCard } from "../../ui/glass";
 
 import Heading from "../../ui/Heading";
@@ -21,6 +22,14 @@ const StyledToday = styled.div`
   gap: 2.4rem;
   grid-column: 1 / span 2;
   padding-top: 2.4rem;
+
+  ${media.tablet} {
+    max-height: 40rem;
+  }
+
+  ${media.phone} {
+    padding: 2rem 1.6rem;
+  }
 `;
 
 const TodayList = styled.ul`

@@ -2,6 +2,7 @@ import { cloneElement, createContext, useContext, useState } from "react";
 import { createPortal } from "react-dom";
 import { HiXMark } from "react-icons/hi2";
 import styled from "styled-components";
+import { media } from "../styles/media";
 import { glassBlur } from "./glass";
 import { useOutsideClick } from "../hooks/useOutsideClick";
 
@@ -17,6 +18,13 @@ const StyledModal = styled.div`
   border: 1px solid var(--glass-border, transparent);
   padding: 3.2rem 4rem;
   transition: all 0.5s;
+  max-width: calc(100vw - 2.4rem);
+  max-height: calc(100dvh - 2.4rem);
+  overflow-y: auto;
+
+  ${media.phone} {
+    padding: 4rem 1.6rem 2rem;
+  }
 `;
 
 const Overlay = styled.div`

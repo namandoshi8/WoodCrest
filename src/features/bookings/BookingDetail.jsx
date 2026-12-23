@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 
 import BookingDataBox from "./BookingDataBox";
 import Row from "../../ui/Row";
@@ -24,6 +25,11 @@ const HeadingGroup = styled.div`
   display: flex;
   gap: 2.4rem;
   align-items: center;
+
+  ${media.phone} {
+    flex-wrap: wrap;
+    gap: 1.2rem;
+  }
 `;
 
 function BookingDetail() {

@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import { glassCard } from "../../ui/glass";
 
 const StyledStat = styled.div`
@@ -14,6 +15,10 @@ const StyledStat = styled.div`
   grid-template-rows: auto auto;
   column-gap: 1.6rem;
   row-gap: 0.4rem;
+
+  ${media.phone} {
+    grid-template-columns: 5.2rem 1fr;
+  }
 `;
 
 const Icon = styled.div`

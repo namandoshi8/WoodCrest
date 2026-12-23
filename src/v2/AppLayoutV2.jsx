@@ -1,7 +1,10 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import {
   HiOutlineArrowUturnLeft,
+  HiOutlineBars3,
+  HiOutlineXMark,
   HiOutlineCalendarDays,
   HiOutlineCog6Tooth,
   HiOutlineHome,
@@ -15,6 +18,7 @@ import UserAvatar from "../features/authentication/UserAvatar";
 import Uploader from "../data/Uploader";
 import SocialLinks from "../ui/SocialLinks";
 import { CLASSIC_BASE } from "./useBasePath";
+import { media } from "../styles/media";
 
 const NAV = [
   { to: "dashboard", label: "Dashboard", icon: <HiOutlineHome /> },
@@ -38,8 +42,15 @@ const Shell = styled.div`
   display: grid;
   grid-template-columns: 25.6rem 1fr;
   height: 100vh;
+  height: 100dvh;
   gap: 1.6rem;
   padding: 1.6rem;
+
+  ${media.tablet} {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
 `;
 
 const glass = `
@@ -58,6 +69,64 @@ const Sidebar = styled.aside`
   flex-direction: column;
   gap: 2.8rem;
   overflow-y: auto;
+
+  /* Tablets and phones: the sidebar slides in from the left as a drawer */
+  ${media.tablet} {
+    position: fixed;
+    z-index: 900;
+    top: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: min(28rem, calc(100vw - 6rem));
+    transform: translateX(${(p) => (p.$open ? "0" : "calc(-100% - 2rem)")});
+    transition: transform 0.3s ease;
+    box-shadow: var(--shadow-lg);
+  }
+`;
+
+const Scrim = styled.div`
+  display: none;
+
+  ${media.tablet} {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 899;
+    background: var(--backdrop-color);
+    backdrop-filter: blur(3px);
+    opacity: ${(p) => (p.$open ? 1 : 0)};
+    pointer-events: ${(p) => (p.$open ? "auto" : "none")};
+    transition: opacity 0.3s ease;
+  }
+`;
+
+// Menu / close buttons, only shown when the sidebar is a drawer
+const DrawerButton = styled.button`
+  display: none;
+  background: none;
+  border: none;
+  padding: 0.6rem;
+  border-radius: var(--border-radius-sm);
+  color: var(--color-grey-700);
+
+  &:hover {
+    background-color: var(--color-grey-100);
+  }
+
+  & svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  ${media.tablet} {
+    display: inline-flex;
+  }
+`;
+
+const CloseButton = styled(DrawerButton)`
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
 `;
 
 const Brand = styled(Link)`
@@ -260,6 +329,20 @@ const Topbar = styled.header`
   display: flex;
   align-items: center;
   gap: 2.4rem;
+
+  ${media.tablet} {
+    padding: 0.8rem 1rem;
+    gap: 1rem;
+  }
+`;
+
+// Phones: avatar only, no name
+const AvatarWrap = styled.div`
+  ${media.phone} {
+    & span {
+      display: none;
+    }
+  }
 `;
 
 const PageTitle = styled.div`
@@ -267,6 +350,13 @@ const PageTitle = styled.div`
   flex-direction: column;
   line-height: 1.25;
   margin-right: auto;
+  min-width: 0;
+
+  ${media.phone} {
+    & span {
+      display: none;
+    }
+  }
 
   & span {
     font-size: 1.2rem;
@@ -282,6 +372,10 @@ const PageTitle = styled.div`
 `;
 
 const LiveDot = styled.span`
+  ${media.tablet} {
+    display: none !important;
+  }
+
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
@@ -306,6 +400,10 @@ const Main = styled.main`
   overflow: auto;
   border-radius: var(--border-radius-lg);
   padding: 1.6rem 1.6rem 6.4rem;
+
+  ${media.tablet} {
+    padding: 0.6rem 0.2rem 4rem;
+  }
 `;
 
 const Container = styled.div`
@@ -324,9 +422,26 @@ function AppLayoutV2() {
     section === "bookings" && isDetail ? "Booking" : TITLES[section] ?? "";
   const classicPath = `${CLASSIC_BASE}${pathname === "/" ? "" : pathname}`;
 
+  // Drawer state (tablets/phones). Close it on navigation and on Escape.
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => setNavOpen(false), [pathname]);
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e) => e.key === "Escape" && setNavOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [navOpen]);
+
   return (
     <Shell>
-      <Sidebar>
+      <Scrim $open={navOpen} onClick={() => setNavOpen(false)} />
+      <Sidebar id="v2-sidebar" $open={navOpen}>
+        <CloseButton
+          aria-label="Close menu"
+          onClick={() => setNavOpen(false)}
+        >
+          <HiOutlineXMark />
+        </CloseButton>
         <Brand to="/dashboard">
           <BrandLogo src="/woodcrest5.png" alt="WoodCrest" />
           <BrandCaption>Control center</BrandCaption>
@@ -357,12 +472,22 @@ function AppLayoutV2() {
 
       <Column>
         <Topbar>
+          <DrawerButton
+            aria-label="Open menu"
+            aria-controls="v2-sidebar"
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen(true)}
+          >
+            <HiOutlineBars3 />
+          </DrawerButton>
           <PageTitle>
             <span>WoodCrest / {title}</span>
             <strong>{title}</strong>
           </PageTitle>
           <LiveDot>{format(new Date(), "EEE, MMM d yyyy")}</LiveDot>
-          <UserAvatar />
+          <AvatarWrap>
+            <UserAvatar />
+          </AvatarWrap>
           <HeaderMenu />
         </Topbar>
 

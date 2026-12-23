@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { media } from "../../styles/media";
 import { glassCard } from "../../ui/glass";
 import { format, isToday } from "date-fns";
 import {
@@ -51,10 +52,21 @@ const Header = styled.header`
     font-size: 2rem;
     margin-left: 4px;
   }
+
+  ${media.phone} {
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding: 1.6rem 2rem;
+    font-size: 1.6rem;
+  }
 `;
 
 const Section = styled.section`
   padding: 3.2rem 4rem 1.2rem;
+
+  ${media.phone} {
+    padding: 2.4rem 2rem 1.2rem;
+  }
 `;
 
 const Guest = styled.div`
@@ -63,6 +75,7 @@ const Guest = styled.div`
   gap: 1.2rem;
   margin-bottom: 1.6rem;
   color: var(--color-grey-500);
+  flex-wrap: wrap;
 
   & p:first-of-type {
     font-weight: 500;
@@ -77,6 +90,12 @@ const Price = styled.div`
   padding: 1.6rem 3.2rem;
   border-radius: var(--border-radius-sm);
   margin-top: 2.4rem;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+
+  ${media.phone} {
+    padding: 1.6rem;
+  }
 
   background-color: ${(props) =>
     props.isPaid ? "var(--color-green-100)" : "var(--color-yellow-100)"};
@@ -99,6 +118,11 @@ const Price = styled.div`
 const Footer = styled.footer`
   padding: 1.6rem 4rem;
   font-size: 1.2rem;
+
+  ${media.phone} {
+    padding: 1.6rem 2rem;
+  }
+
   color: var(--color-grey-500);
   text-align: right;
 `;
