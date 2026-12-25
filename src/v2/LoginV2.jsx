@@ -1,6 +1,7 @@
 import styled from "styled-components";
 import LoginForm from "../features/authentication/LoginForm";
 import DarkModeToggle from "../ui/DarkModeToggle";
+import { useBackdrop } from "./useBasePath";
 
 const Layout = styled.main`
   min-height: 100vh;
@@ -49,8 +50,9 @@ const Hero = styled.section`
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
 
-  /* faint grid */
+  /* faint grid (the "grid" backdrop only) */
   &::after {
+    display: ${(p) => (p.$grid ? "block" : "none")};
     content: "";
     position: absolute;
     inset: 0;
@@ -76,8 +78,8 @@ const Hero = styled.section`
 const HeroLogo = styled.img`
   width: 30rem;
   height: auto;
-  filter: drop-shadow(0 24px 48px rgba(124, 92, 255, 0.45))
-    drop-shadow(0 0 30px rgba(34, 211, 238, 0.15));
+  filter: drop-shadow(0 24px 48px rgba(var(--brand-rgb), 0.45))
+    drop-shadow(0 0 30px rgba(var(--accent-rgb), 0.15));
   animation: float 6s ease-in-out infinite;
 
   @keyframes float {
@@ -101,7 +103,7 @@ const CardLogo = styled.img`
   width: 16rem;
   height: auto;
   align-self: center;
-  filter: drop-shadow(0 10px 24px rgba(124, 92, 255, 0.35));
+  filter: drop-shadow(0 10px 24px rgba(var(--brand-rgb), 0.35));
 
   @media (max-width: 900px) {
     display: block;
@@ -185,9 +187,10 @@ const Card = styled.div`
 `;
 
 function LoginV2() {
+  const backdrop = useBackdrop();
   return (
     <Layout>
-      <Hero>
+      <Hero $grid={backdrop === "grid"}>
         <HeroLogo src="/woodcrest5.png" alt="WoodCrest" />
         <Headline>
           <h1>Manage every cabin from one seamless, centralized dashboard.</h1>

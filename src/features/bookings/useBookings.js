@@ -15,8 +15,8 @@ export function useBookings() {
       : { field: "status", value: filterValue };
   // { field: "totalPrice", value: 5000, method: "gte" };
 
-  // SORT
-  const sortByRaw = searchParams.get("sortBy") || "startDate-desc";
+  // SORT ("upcoming" = soonest upcoming stays first, then past stays)
+  const sortByRaw = searchParams.get("sortBy") || "upcoming";
   const [field, direction] = sortByRaw.split("-");
   const sortBy = { field, direction };
 

@@ -17,7 +17,12 @@ import HeaderMenu from "../ui/HeaderMenu";
 import UserAvatar from "../features/authentication/UserAvatar";
 import Uploader from "../data/Uploader";
 import SocialLinks from "../ui/SocialLinks";
-import { CLASSIC_BASE } from "./useBasePath";
+import {
+  BACKDROPS,
+  CLASSIC_BASE,
+  SHOW_BACKDROP_PICKER,
+  useBasePath,
+} from "./useBasePath";
 import { media } from "../styles/media";
 
 const NAV = [
@@ -140,7 +145,7 @@ const Brand = styled(Link)`
 const BrandLogo = styled.img`
   width: 16rem;
   height: auto;
-  filter: drop-shadow(0 10px 24px rgba(124, 92, 255, 0.35));
+  filter: drop-shadow(0 10px 24px rgba(var(--brand-rgb), 0.35));
   transition: transform 0.3s ease;
 
   ${Brand}:hover & {
@@ -182,7 +187,9 @@ const Item = styled(NavLink)`
   font-size: 1.5rem;
   font-weight: 500;
   color: var(--color-grey-500);
-  transition: color 0.2s, background-color 0.2s;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
 
   & svg {
     width: 2.2rem;
@@ -199,8 +206,8 @@ const Item = styled(NavLink)`
     color: var(--color-grey-900);
     background: linear-gradient(
       90deg,
-      rgba(124, 92, 255, 0.18),
-      rgba(34, 211, 238, 0.06)
+      rgba(var(--brand-rgb), 0.18),
+      rgba(var(--accent-rgb), 0.06)
     );
   }
 
@@ -217,7 +224,7 @@ const Item = styled(NavLink)`
     width: 3px;
     border-radius: 0 3px 3px 0;
     background: var(--gradient-brand);
-    box-shadow: 0 0 12px rgba(124, 92, 255, 0.8);
+    box-shadow: 0 0 12px rgba(var(--brand-rgb), 0.8);
   }
 `;
 
@@ -274,7 +281,9 @@ const SidebarTools = styled.div`
     border-radius: var(--border-radius-sm);
     font-size: 1.1rem;
     color: var(--color-grey-500);
-    transition: color 0.2s, background-color 0.2s;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
   }
 
   & > ul a:hover {
@@ -291,7 +300,49 @@ const SidebarTools = styled.div`
 
   & > ul a:hover svg {
     fill: var(--color-brand-500);
-    filter: drop-shadow(0 0 6px rgba(124, 92, 255, 0.7));
+    filter: drop-shadow(0 0 6px rgba(var(--brand-rgb), 0.7));
+  }
+`;
+
+// Jump between the backdrops on the same page (see SHOW_BACKDROP_PICKER).
+const BackdropPicker = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+
+  & > span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-grey-400);
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+  }
+`;
+
+const BackdropOption = styled(Link)`
+  text-align: center;
+  padding: 0.4rem 0;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-grey-500);
+
+  &:hover {
+    color: var(--color-brand-500);
+  }
+
+  &[aria-current="true"] {
+    color: var(--color-brand-50);
+    background-image: var(--gradient-brand);
   }
 `;
 
@@ -415,11 +466,14 @@ const Container = styled.div`
 `;
 
 function AppLayoutV2() {
-  const { pathname } = useLocation();
+  const { pathname: fullPath } = useLocation();
+  const base = useBasePath();
+  // The page's path without a background-preview prefix (/aurora/bookings → /bookings)
+  const pathname = fullPath.slice(base.length) || "/";
   const section = pathname.split("/")[1] ?? "";
   const isDetail = pathname.split("/").length > 2;
   const title =
-    section === "bookings" && isDetail ? "Booking" : TITLES[section] ?? "";
+    section === "bookings" && isDetail ? "Booking" : (TITLES[section] ?? "");
   const classicPath = `${CLASSIC_BASE}${pathname === "/" ? "" : pathname}`;
 
   // Drawer state (tablets/phones). Close it on navigation and on Escape.
@@ -436,13 +490,10 @@ function AppLayoutV2() {
     <Shell>
       <Scrim $open={navOpen} onClick={() => setNavOpen(false)} />
       <Sidebar id="v2-sidebar" $open={navOpen}>
-        <CloseButton
-          aria-label="Close menu"
-          onClick={() => setNavOpen(false)}
-        >
+        <CloseButton aria-label="Close menu" onClick={() => setNavOpen(false)}>
           <HiOutlineXMark />
         </CloseButton>
-        <Brand to="/dashboard">
+        <Brand to={`${base}/dashboard`}>
           <BrandLogo src="/woodcrest5.png" alt="WoodCrest" />
           <BrandCaption>Control center</BrandCaption>
         </Brand>
@@ -452,7 +503,7 @@ function AppLayoutV2() {
           <NavList>
             {NAV.map((item) => (
               <li key={item.to}>
-                <Item to={`/${item.to}`}>
+                <Item to={`${base}/${item.to}`}>
                   {item.icon}
                   <span>{item.label}</span>
                 </Item>
@@ -464,6 +515,22 @@ function AppLayoutV2() {
         <SidebarTools>
           <Uploader />
           <SocialLinks />
+          {SHOW_BACKDROP_PICKER && (
+            <BackdropPicker>
+              <span>Background</span>
+              <div>
+                {BACKDROPS.map((b) => (
+                  <BackdropOption
+                    key={b.backdrop}
+                    to={`${b.id ? `/${b.id}` : ""}${pathname}`}
+                    aria-current={base === (b.id ? `/${b.id}` : "")}
+                  >
+                    {b.label}
+                  </BackdropOption>
+                ))}
+              </div>
+            </BackdropPicker>
+          )}
           <SwitchLink to={classicPath}>
             <HiOutlineArrowUturnLeft /> Classic UI (deprecated)
           </SwitchLink>

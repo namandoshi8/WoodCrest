@@ -24,6 +24,7 @@ import V2Root from "./v2/V2Root";
 import AppLayoutV2 from "./v2/AppLayoutV2";
 import LoginV2 from "./v2/LoginV2";
 import LegacyV2Redirect from "./v2/LegacyV2Redirect";
+import { BACKDROPS } from "./v2/useBasePath";
 
 // styled-components v6 forwards every prop to the DOM. Only forward valid
 // HTML attributes, so styling props (active, isPaid, variation, …) stay out.
@@ -49,6 +50,26 @@ function appPages() {
   );
 }
 
+// The new UI's routes: at the root, and again under each background preview
+// prefix (/aurora, /topo, /grid).
+function v2Pages() {
+  return (
+    <>
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppLayoutV2 />
+          </ProtectedRoute>
+        }
+      >
+        {appPages()}
+      </Route>
+      <Route path="login" element={<LoginV2 />} />
+      <Route path="*" element={<PageNotFound />} />
+    </>
+  );
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -70,19 +91,18 @@ function App() {
           <BrowserRouter>
             <Routes>
               {/* Default UI (v2) */}
-              <Route element={<V2Root />}>
+              <Route element={<V2Root />}>{v2Pages()}</Route>
+
+              {/* The other backdrops of the new UI */}
+              {BACKDROPS.filter((b) => b.id).map((b) => (
                 <Route
-                  element={
-                    <ProtectedRoute>
-                      <AppLayoutV2 />
-                    </ProtectedRoute>
-                  }
+                  key={b.id}
+                  path={b.id}
+                  element={<V2Root key={b.id} backdrop={b.backdrop} />}
                 >
-                  {appPages()}
+                  {v2Pages()}
                 </Route>
-                <Route path="login" element={<LoginV2 />} />
-                <Route path="*" element={<PageNotFound />} />
-              </Route>
+              ))}
 
               {/* Classic UI (v1): deprecated, kept under /v1 until removed */}
               <Route path="v1">
@@ -101,6 +121,10 @@ function App() {
 
               {/* Old links from when the new UI lived under /v2 */}
               <Route path="v2/*" element={<LegacyV2Redirect />} />
+              <Route
+                path="forest/*"
+                element={<LegacyV2Redirect prefix="forest" />}
+              />
             </Routes>
           </BrowserRouter>
 

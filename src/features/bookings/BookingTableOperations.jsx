@@ -17,8 +17,15 @@ function BookingTableOperations() {
 
       <SortBy
         options={[
-          { value: "startDate-desc", label: "Sort by date (recent first)" },
-          { value: "startDate-asc", label: "Sort by date (earlier first)" },
+          { value: "upcoming", label: "Upcoming first" },
+          {
+            value: "startDate-desc",
+            label: "Check-in date (latest first)",
+          },
+          {
+            value: "startDate-asc",
+            label: "Check-in date (earliest first)",
+          },
           {
             value: "totalPrice-desc",
             label: "Sort by amount (high first)",

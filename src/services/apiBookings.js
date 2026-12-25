@@ -10,7 +10,11 @@ export async function getBookings({ filter, sortBy, page }) {
         filterField: filter?.field,
         filterValue: filter?.value,
         filterMethod: filter?.method,
-        sortBy: sortBy ? `${sortBy.field}-${sortBy.direction}` : undefined,
+        sortBy: !sortBy
+          ? undefined
+          : sortBy.direction
+            ? `${sortBy.field}-${sortBy.direction}`
+            : sortBy.field,
         page,
         pageSize: page ? PAGE_SIZE : undefined,
       },

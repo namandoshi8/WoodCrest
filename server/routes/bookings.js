@@ -57,8 +57,32 @@ function parseDate(value, name = "date") {
   return date;
 }
 
+const LIST_FIELDS =
+  "created_at startDate endDate numNights numGuests status totalPrice cabinId guestId";
+
+// "Upcoming first": stays starting today (UTC) or later, soonest first, then
+// past stays, most recent first. Sorting by distance from today needs an
+// aggregation, so it returns the ordered ids of the requested page only.
+async function upcomingFirstIds(query, skip, limit) {
+  const today = startOfTodayUTC();
+  const pipeline = [
+    { $match: query },
+    {
+      $addFields: {
+        _isPast: { $cond: [{ $lt: ["$startDate", today] }, 1, 0] },
+        _distance: { $abs: { $subtract: ["$startDate", today] } },
+      },
+    },
+    { $sort: { _isPast: 1, _distance: 1, _id: 1 } },
+  ];
+  if (limit) pipeline.push({ $skip: skip }, { $limit: limit });
+  pipeline.push({ $project: { _id: 1 } });
+  return (await Booking.aggregate(pipeline)).map((doc) => doc._id);
+}
+
 // GET /api/bookings?filterField=status&filterValue=checked-in&filterMethod=eq
 //                  &sortBy=startDate-desc&page=1&pageSize=10
+// sortBy: <field>-<asc|desc> for a field in SORTABLE, or "upcoming"
 router.get("/", async (req, res) => {
   const {
     filterField,
@@ -76,6 +100,32 @@ router.get("/", async (req, res) => {
     query[filterField] = { [op]: cast(filterValue) };
   }
 
+  let skip = 0;
+  let limit = 0;
+  if (page) {
+    const pageSize = Number(req.query.pageSize) || PAGE_SIZE_DEFAULT;
+    const pageNum = Math.max(1, Number(page) || 1);
+    skip = (pageNum - 1) * pageSize;
+    limit = pageSize;
+  }
+
+  const findList = (filter) =>
+    Booking.find(filter)
+      .select(LIST_FIELDS)
+      .populate("cabinId", "name")
+      .populate("guestId", "fullName email");
+
+  if (sortBy === "upcoming") {
+    const [ids, count] = await Promise.all([
+      upcomingFirstIds(query, skip, limit),
+      Booking.countDocuments(query),
+    ]);
+    const docs = await findList({ _id: { $in: ids } }).lean();
+    const byId = new Map(docs.map((doc) => [String(doc._id), doc]));
+    const bookings = ids.map((id) => byId.get(String(id))).filter(Boolean);
+    return res.json({ data: bookings.map(serializeBooking), count });
+  }
+
   let sort = { startDate: -1 };
   if (sortBy) {
     const [field, direction] = String(sortBy).split("-");
@@ -85,19 +135,8 @@ router.get("/", async (req, res) => {
   }
   sort._id = 1; // stable ordering for pagination
 
-  let cursor = Booking.find(query)
-    .sort(sort)
-    .select(
-      "created_at startDate endDate numNights numGuests status totalPrice cabinId guestId",
-    )
-    .populate("cabinId", "name")
-    .populate("guestId", "fullName email");
-
-  if (page) {
-    const pageSize = Number(req.query.pageSize) || PAGE_SIZE_DEFAULT;
-    const pageNum = Math.max(1, Number(page) || 1);
-    cursor = cursor.skip((pageNum - 1) * pageSize).limit(pageSize);
-  }
+  let cursor = findList(query).sort(sort);
+  if (limit) cursor = cursor.skip(skip).limit(limit);
 
   const [bookings, count] = await Promise.all([
     cursor.lean(),

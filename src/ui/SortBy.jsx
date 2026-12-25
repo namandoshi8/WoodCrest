@@ -3,10 +3,13 @@ import Select from "./Select";
 
 function SortBy({ options }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const sortBy = searchParams.get("sortBy") || "";
+  // The first option is the default when the URL has no sortBy
+  const sortBy = searchParams.get("sortBy") || options.at(0).value;
 
   function handleChange(e) {
     searchParams.set("sortBy", e.target.value);
+    // A new order starts from the first page, like changing the filter
+    if (searchParams.get("page")) searchParams.set("page", 1);
     setSearchParams(searchParams);
   }
 

@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { useDarkMode } from "../../context/DarkModeContext";
-import { useBasePath } from "../../v2/useBasePath";
+import { useIsClassic } from "../../v2/useBasePath";
 import { eachDayOfInterval, format, isSameDay, subDays } from "date-fns";
 
 const StyledSalesChart = styled(DashboardBox)`
@@ -31,7 +31,7 @@ const StyledSalesChart = styled(DashboardBox)`
 
 function SalesChart({ bookings, numDays }) {
   const { isDarkMode } = useDarkMode();
-  const isV2 = useBasePath() === "";
+  const isV2 = !useIsClassic();
 
   const allDates = eachDayOfInterval({
     start: subDays(new Date(), numDays - 1),
@@ -50,18 +50,19 @@ function SalesChart({ bookings, numDays }) {
     };
   });
 
+  // Forest green for total sales, amber for extras (logo colours)
   const v2Colors = isDarkMode
     ? {
-        totalSales: { stroke: "#8b7bff", fill: "#7c5cff" },
-        extrasSales: { stroke: "#22d3ee", fill: "#22d3ee" },
-        text: "#8b98bb",
-        background: "#0f1729",
+        totalSales: { stroke: "#6cc794", fill: "#43a370" },
+        extrasSales: { stroke: "#f0a04b", fill: "#f0a04b" },
+        text: "#98a69b",
+        background: "#121c16",
       }
     : {
-        totalSales: { stroke: "#7c5cff", fill: "#e6e1ff" },
-        extrasSales: { stroke: "#0891b2", fill: "#cffafe" },
-        text: "#66738f",
-        background: "#fff",
+        totalSales: { stroke: "#2f7d55", fill: "#d5eedd" },
+        extrasSales: { stroke: "#d9822b", fill: "#fbe6cc" },
+        text: "#776f62",
+        background: "#fffdf8",
       };
 
   const classicColors = isDarkMode

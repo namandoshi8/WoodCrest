@@ -4,7 +4,7 @@ import ButtonIcon from "./ButtonIcon";
 import { HiOutlineSparkles, HiOutlineUser } from "react-icons/hi2";
 import { useLocation, useNavigate } from "react-router-dom";
 import DarkModeToggle from "./DarkModeToggle";
-import { useBasePath } from "../v2/useBasePath";
+import { CLASSIC_BASE, useBasePath } from "../v2/useBasePath";
 
 const StyledHeaderMenu = styled.ul`
   display: flex;
@@ -18,7 +18,7 @@ function HeaderMenu() {
 
   return (
     <StyledHeaderMenu>
-      {base && (
+      {base === CLASSIC_BASE && (
         <li>
           <ButtonIcon
             title="Switch to the new UI"

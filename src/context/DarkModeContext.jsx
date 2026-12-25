@@ -4,9 +4,11 @@ import { useLocalStorageState } from "../hooks/useLocalStorageState";
 const DarkModeContext = createContext();
 
 function DarkModeProvider({ children }) {
+  // Light by default; the toggle remembers the user's choice. (A new storage
+  // key, so browsers that saved the old OS-based default start in light too.)
   const [isDarkMode, setIsDarkMode] = useLocalStorageState(
-    window.matchMedia("(prefers-color-scheme: dark)").matches,
-    "isDarkMode"
+    false,
+    "woodcrest-dark-mode"
   );
 
   useEffect(
